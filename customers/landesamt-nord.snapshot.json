@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "cluster": {"distribution": "ske", "version": "1.30"},
+  "permissions": {"nodes": true, "crds": true},
+  "nodes": [
+    {"name": "cpu-0", "labels": {}, "allocatable": {"cpu": "16", "memory": "64Gi"}},
+    {"name": "cpu-1", "labels": {}, "allocatable": {"cpu": "16", "memory": "64Gi"}},
+    {"name": "gpu-0", "labels": {"nvidia.com/gpu.present": "true", "nvidia.com/cuda.driver.major": "525"}, "allocatable": {"cpu": "32", "memory": "128Gi", "nvidia.com/gpu": "1"}},
+    {"name": "gpu-1", "labels": {"nvidia.com/gpu.present": "true", "nvidia.com/cuda.driver.major": "525"}, "allocatable": {"cpu": "32", "memory": "128Gi", "nvidia.com/gpu": "1"}}
+  ],
+  "crds": ["clusterpolicies.nvidia.com"],
+  "storageClasses": [{"name": "premium-perf2-stackit", "default": true, "provisioner": "block-storage.csi.stackit.cloud", "accessModes": ["ReadWriteOnce"]}],
+  "namespace": {"name": "hep", "labels": {"pod-security.kubernetes.io/enforce": "restricted"}, "annotations": {}},
+  "resourceQuotas": [{"name": "hep-quota", "hard": {"requests.cpu": "32", "requests.memory": "128Gi"}}],
+  "networkPolicies": [{"name": "default-deny-all", "podSelector": {}, "policyTypes": ["Ingress", "Egress"]}],
+  "ingressClasses": [{"name": "nginx", "default": true}],
+  "checks": {
+    "dns": {"rag.landesamt-nord.example": "ok"},
+    "oidc": {"discovery": "tls_untrusted", "claims": null},
+    "egress": {"registry": "blocked", "registryViaProxy": null},
+    "mirror": {"reachable": true, "missing": ["hep/vector-store:2.4.1", "hep/reranker:1.9.0"]}
+  }
+}

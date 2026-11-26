@@ -1,0 +1,117 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hep-landesamt-nord-slo
+  namespace: hep
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+  - name: hep-slo-recording
+    rules:
+    - record: hep:error_ratio:rate5m
+      expr: sum(rate(http_requests_total{job="rag-service",namespace="hep",code=~"5.."}[5m]))
+        / sum(rate(http_requests_total{job="rag-service",namespace="hep"}[5m]))
+      labels:
+        namespace: hep
+    - record: hep:error_ratio:rate30m
+      expr: sum(rate(http_requests_total{job="rag-service",namespace="hep",code=~"5.."}[30m]))
+        / sum(rate(http_requests_total{job="rag-service",namespace="hep"}[30m]))
+      labels:
+        namespace: hep
+    - record: hep:error_ratio:rate1h
+      expr: sum(rate(http_requests_total{job="rag-service",namespace="hep",code=~"5.."}[1h]))
+        / sum(rate(http_requests_total{job="rag-service",namespace="hep"}[1h]))
+      labels:
+        namespace: hep
+    - record: hep:error_ratio:rate6h
+      expr: sum(rate(http_requests_total{job="rag-service",namespace="hep",code=~"5.."}[6h]))
+        / sum(rate(http_requests_total{job="rag-service",namespace="hep"}[6h]))
+      labels:
+        namespace: hep
+    - record: hep:error_ratio:rate3d
+      expr: sum(rate(http_requests_total{job="rag-service",namespace="hep",code=~"5.."}[3d]))
+        / sum(rate(http_requests_total{job="rag-service",namespace="hep"}[3d]))
+      labels:
+        namespace: hep
+  - name: hep-alerts
+    rules:
+    - alert: HEPErrorBudgetBurn1h
+      expr: hep:error_ratio:rate1h{namespace="hep"} > 0.072 and hep:error_ratio:rate5m{namespace="hep"}
+        > 0.072
+      labels:
+        severity: page
+        slo: availability
+      annotations:
+        summary: Error budget burning 14.4x over 1h (objective 99.5%)
+        runbook_url: https://github.com/manojrevenkar12-web/sovereign-platform-landing/blob/main/docs/runbooks.md#error-budget-burn
+    - alert: HEPErrorBudgetBurn6h
+      expr: hep:error_ratio:rate6h{namespace="hep"} > 0.03 and hep:error_ratio:rate30m{namespace="hep"}
+        > 0.03
+      labels:
+        severity: page
+        slo: availability
+      annotations:
+        summary: Error budget burning 6x over 6h (objective 99.5%)
+        runbook_url: https://github.com/manojrevenkar12-web/sovereign-platform-landing/blob/main/docs/runbooks.md#error-budget-burn
+    - alert: HEPErrorBudgetBurn3d
+      expr: hep:error_ratio:rate3d{namespace="hep"} > 0.005 and hep:error_ratio:rate6h{namespace="hep"}
+        > 0.005
+      labels:
+        severity: ticket
+        slo: availability
+      annotations:
+        summary: Error budget burning 1x over 3d (objective 99.5%)
+        runbook_url: https://github.com/manojrevenkar12-web/sovereign-platform-landing/blob/main/docs/runbooks.md#error-budget-burn
+    - alert: HEPLatencyObjectiveMissed
+      expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="rag-service",namespace="hep"}[10m])))
+        > 4.0
+      for: 10m
+      labels:
+        severity: page
+        slo: latency
+      annotations:
+        summary: p95 latency above 4.0s for 10 minutes
+    - alert: HEPCertificateExpiresSoon
+      expr: (probe_ssl_earliest_cert_expiry{namespace="hep"} - time()) / 86400 < 21
+      for: 1h
+      labels:
+        severity: ticket
+      annotations:
+        summary: A certificate expires within 21 days
+    - alert: HEPVolumeFillingUp
+      expr: kubelet_volume_stats_used_bytes{namespace="hep"} / kubelet_volume_stats_capacity_bytes{namespace="hep"}
+        > 0.8
+      for: 15m
+      labels:
+        severity: ticket
+      annotations:
+        summary: Volume above 80% full
+    - alert: HEPMemoryNearLimit
+      expr: max by (pod, container) (container_memory_working_set_bytes{namespace="hep",container!=""})
+        / max by (pod, container) (kube_pod_container_resource_limits{namespace="hep",resource="memory"})
+        > 0.9
+      for: 10m
+      labels:
+        severity: ticket
+      annotations:
+        summary: A container is near its memory limit
+    - alert: HEPOIDCKeyFetchFailing
+      expr: increase(hep_oidc_jwks_errors_total{namespace="hep"}[10m]) > 0
+      labels:
+        severity: page
+      annotations:
+        summary: The service cannot fetch the IdP's signing keys
+    - alert: HEPPodsNotReady
+      expr: sum(kube_pod_status_ready{namespace="hep",condition="false"}) > 0
+      for: 10m
+      labels:
+        severity: page
+      annotations:
+        summary: Pods not ready for 10 minutes
+    - alert: HEPGPUXidErrors
+      expr: max by (Hostname, gpu) (DCGM_FI_DEV_XID_ERRORS) > 0
+      labels:
+        severity: page
+      annotations:
+        summary: A GPU reported an Xid error

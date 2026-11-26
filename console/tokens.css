@@ -1,0 +1,75 @@
+/* Design tokens. Every colour, size and duration the console uses lives here. */
+@font-face { font-family: "Public Sans"; font-weight: 400; font-display: swap; src: url("fonts/public-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 600; font-display: swap; src: url("fonts/public-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 700; font-display: swap; src: url("fonts/public-sans-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --paper: #f4f5f2;
+  --surface: #ffffff;
+  --ink: #14181b;
+  --ink-2: #4a5257;
+  --ink-3: #6f777b;
+  --line: #d9ddd8;
+  --line-soft: #e8eae6;
+  --lane: #e3e6e1;
+  /* Who resolves a finding. Validated as a categorical palette (light and dark) for colour-vision deficiency. */
+  --we-fix: #008a7e;
+  --customer: #b4570b;
+  --ask: #6d4fc2;
+  --ok: #1d7a46;
+  --ok-soft: #dcefe3;
+  --stop: #b3261e;
+  --stop-soft: #f7e0de;
+  --on-ink: #ffffff;
+  --focus: #14181b;
+
+  --font: "Public Sans", system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.6rem;
+  --text-2xl: 2.4rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --radius: 3px;
+  --name-col: 15rem;
+  --days-col: 5.5rem;
+  --panel: 26rem;
+  --lane-h: 1.9rem;
+  --tick: 7px;
+  --dur-quick: 140ms;
+  --dur-reveal: 520ms;
+  --stagger: 18ms;
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15191c;
+    --surface: #1d2226;
+    --ink: #e9ece9;
+    --ink-2: #b3bab8;
+    --ink-3: #8a9290;
+    --line: #333a3e;
+    --line-soft: #262c30;
+    --lane: #2a3135;
+    --we-fix: #2aa8a5;
+    --customer: #d07a2c;
+    --ask: #9479e0;
+    --ok: #5cc28b;
+    --ok-soft: #183a27;
+    --stop: #f0857c;
+    --stop-soft: #43201d;
+    --on-ink: #15191c;
+    --focus: #e9ece9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-quick: 0ms; --dur-reveal: 0ms; --stagger: 0ms; }
+}

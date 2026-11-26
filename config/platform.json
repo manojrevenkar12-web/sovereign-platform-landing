@@ -1,0 +1,30 @@
+{
+  "_note": "Settings the platform reads. The simulated world never reads this file.",
+  "preflight": {
+    "minNvidiaDriverMajor": 535,
+    "groupsClaimDefault": "groups",
+    "profiles": {
+      "small":  {"cpu": 6,  "memoryGi": 24},
+      "medium": {"cpu": 12, "memoryGi": 48},
+      "large":  {"cpu": 24, "memoryGi": 96}
+    }
+  },
+  "render": {
+    "chart": "deploy/helm/rag-service",
+    "image": {"registry": "ghcr.io/manojrevenkar12-web", "repository": "sovereign-platform-landing/rag-service", "tag": "0.3.0"},
+    "noProxy": [".svc", ".cluster.local", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+    "images": ["rag-service:0.3.0", "hep/vector-store:2.4.1", "hep/reranker:1.9.0"]
+  },
+  "readiness": {
+    "certExpiryWarnDays": 21,
+    "volumeWarnRatio": 0.8,
+    "memoryWarnRatio": 0.9,
+    "burnRates": [
+      {"severity": "page",   "long": "1h", "short": "5m",  "factor": 14.4},
+      {"severity": "page",   "long": "6h", "short": "30m", "factor": 6},
+      {"severity": "ticket", "long": "3d", "short": "6h",  "factor": 1}
+    ]
+  },
+  "waves": {"soakHours": 48},
+  "rca": {"model": "claude-haiku-5-5", "maxTokens": 400, "timeoutSeconds": 20, "ourComponents": ["api", "indexer", "vector-store", "ingress", "kubelet", "node", "scheduler", "traces", "alert"]}
+}

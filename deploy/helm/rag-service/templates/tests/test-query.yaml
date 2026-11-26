@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "rag.name" . }}-test
+  labels:
+    hep.example/client: "true"
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext: {{- include "rag.podSecurityContext" . | nindent 4 }}
+  containers:
+    - name: query
+      image: {{ include "rag.image" . }}
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      securityContext: {{- include "rag.containerSecurityContext" . | nindent 8 }}
+      command:
+        - python
+        - -c
+        - |
+          import json, urllib.request
+          url = "http://{{ include "rag.name" . }}:8080/query"
+          req = urllib.request.Request(url, data=json.dumps({"query": "Widerspruch Bescheid"}).encode(), headers={"content-type": "application/json"})
+          docs = json.loads(urllib.request.urlopen(req, timeout=10).read())["documents"]
+          assert docs and "Widerspruch" in docs[0]["content"], docs
+          print("query answered from", len(docs), "documents")
+      resources:
+        requests: {cpu: 50m, memory: 64Mi}
+        limits: {memory: 256Mi}

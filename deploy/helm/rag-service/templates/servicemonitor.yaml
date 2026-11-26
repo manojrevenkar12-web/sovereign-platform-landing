@@ -1,0 +1,13 @@
+{{- if .Values.monitoring.serviceMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "rag.name" . }}
+  labels: {{- include "rag.labels" . | nindent 4 }}
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels: {{- include "rag.selector" . | nindent 6 }}
+  endpoints:
+    - {port: http, path: /metrics, interval: 30s}
+{{- end }}

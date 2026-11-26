@@ -1,0 +1,2046 @@
+{
+  "seed": 501,
+  "design": "platform",
+  "horizonDays": 196,
+  "customers": [
+    {
+      "id": "c00",
+      "name": "Landesamt S\u00fcd",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 2,
+      "kickoff": 17.7,
+      "probe": 28.4,
+      "installed": 42,
+      "live": 49.5,
+      "daysToLive": 31.8,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and are 2 GPUs free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "oidc_groups_claim_missing",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "Tokens do not carry the 'groups' claim, so RBAC by group cannot work.",
+          "runbook": "Customer: add a groups mapper to the client so the token carries the groups claim."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c00.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 1,
+      "incidentMinutes": 163.0
+    },
+    {
+      "id": "c01",
+      "name": "Rentenkasse S\u00fcd",
+      "target": "onprem",
+      "distribution": "openshift",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 4,
+      "kickoff": 39.5,
+      "probe": 43.6,
+      "installed": 70,
+      "live": 77.5,
+      "daysToLive": 37.9,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "registry_unreachable",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "customer",
+          "message": "The registry is blocked, also through the proxy.",
+          "runbook": "Customer: allow egress to the registry, or stand up the registry mirror named in the spec and sync the image list."
+        },
+        {
+          "code": "gpu_capacity_short",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "3 GPUs on labelled nodes, the spec needs 4.",
+          "runbook": "Customer: add GPU nodes to the pool, or agree a smaller model or fewer replicas."
+        },
+        {
+          "code": "gpu_operator_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "No node advertises nvidia.com/gpu and the GPU Operator is not installed.",
+          "runbook": "Customer: install the NVIDIA GPU Operator (or device plugin) so nodes advertise nvidia.com/gpu."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 4,
+      "prevented": 3,
+      "incidentMinutes": 55.0
+    },
+    {
+      "id": "c02",
+      "name": "Cobalt Steel",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 4,
+      "kickoff": 64.3,
+      "probe": 66.4,
+      "installed": 79,
+      "live": 84.9,
+      "daysToLive": 20.6,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 0,
+      "incidentMinutes": 106.0
+    },
+    {
+      "id": "c03",
+      "name": "Iris Optics",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 1,
+      "kickoff": 54.8,
+      "probe": 57.1,
+      "installed": 77,
+      "live": 83.5,
+      "daysToLive": 28.6,
+      "failedInstalls": 1,
+      "findings": [
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and is 1 GPU free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 0,
+      "incidentMinutes": 82.0
+    },
+    {
+      "id": "c04",
+      "name": "Vela Logistics",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 0,
+      "kickoff": 17.4,
+      "probe": 19.5,
+      "installed": 32,
+      "live": 37.1,
+      "daysToLive": 19.7,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 1,
+      "incidentMinutes": 0.0
+    },
+    {
+      "id": "c05",
+      "name": "Agentur S\u00fcd",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": true,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 55.5,
+      "probe": 65.2,
+      "installed": 77,
+      "live": 85.0,
+      "daysToLive": 29.5,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "registry_unreachable",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "customer",
+          "message": "The registry mirror is not reachable from the cluster.",
+          "runbook": "Customer: allow egress to the registry, or stand up the registry mirror named in the spec and sync the image list."
+        },
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 0,
+      "incidentMinutes": 253.0
+    },
+    {
+      "id": "c06",
+      "name": "Juniper Pensions",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 0,
+      "kickoff": 31.7,
+      "probe": 34.7,
+      "installed": 46,
+      "live": 50.9,
+      "daysToLive": 19.2,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c06.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        }
+      ],
+      "incidents": 4,
+      "prevented": 0,
+      "incidentMinutes": 422.0
+    },
+    {
+      "id": "c07",
+      "name": "Delta Hospitals",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 1,
+      "kickoff": 18.9,
+      "probe": 20.2,
+      "installed": 33,
+      "live": 40.6,
+      "daysToLive": 21.7,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "external_secrets_required",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "Policy forbids plain Secrets; secrets must come from the external store.",
+          "runbook": "Rendered: secrets come from ExternalSecret objects against the customer's store; no plain Secrets are created."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c07.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 0,
+      "incidentMinutes": 88.0
+    },
+    {
+      "id": "c08",
+      "name": "Ministerium Rhein",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 18.8,
+      "probe": 26.9,
+      "installed": 35,
+      "live": 43.4,
+      "daysToLive": 24.6,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 149.0
+    },
+    {
+      "id": "c09",
+      "name": "Kestrel Insurance",
+      "target": "aks",
+      "distribution": "aks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 4,
+      "kickoff": 10.2,
+      "probe": 13.0,
+      "installed": 25,
+      "live": 29.6,
+      "daysToLive": 19.4,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and are 4 GPUs free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "oidc_groups_claim_missing",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "Tokens do not carry the 'groups' claim, so RBAC by group cannot work.",
+          "runbook": "Customer: add a groups mapper to the client so the token carries the groups claim."
+        }
+      ],
+      "incidents": 6,
+      "prevented": 3,
+      "incidentMinutes": 222.0
+    },
+    {
+      "id": "c10",
+      "name": "Helix Pharma",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 0,
+      "kickoff": 58.6,
+      "probe": 60.4,
+      "installed": 73,
+      "live": 79.5,
+      "daysToLive": 20.9,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "oidc_groups_claim_missing",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "Tokens do not carry the 'groups' claim, so RBAC by group cannot work.",
+          "runbook": "Customer: add a groups mapper to the client so the token carries the groups claim."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 2,
+      "incidentMinutes": 288.0
+    },
+    {
+      "id": "c11",
+      "name": "Nordlicht Energy",
+      "target": "aks",
+      "distribution": "aks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 0,
+      "kickoff": 22.1,
+      "probe": 24.2,
+      "installed": 37,
+      "live": 42.0,
+      "daysToLive": 19.9,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c11.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 245.0
+    },
+    {
+      "id": "c12",
+      "name": "Ember Foods",
+      "target": "gke",
+      "distribution": "gke",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 4,
+      "kickoff": 62.5,
+      "probe": 65.3,
+      "installed": 85,
+      "live": 90.4,
+      "daysToLive": 27.9,
+      "failedInstalls": 1,
+      "findings": [],
+      "incidents": 4,
+      "prevented": 2,
+      "incidentMinutes": 194.0
+    },
+    {
+      "id": "c13",
+      "name": "Bundesinstitut Nord",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 23.3,
+      "probe": 30.9,
+      "installed": 42,
+      "live": 51.9,
+      "daysToLive": 28.6,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 115.0
+    },
+    {
+      "id": "c14",
+      "name": "Agentur West",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 1,
+      "kickoff": 39.4,
+      "probe": 47.5,
+      "installed": 77,
+      "live": 90.3,
+      "daysToLive": 51.0,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "gpu_capacity_short",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "0 GPUs on labelled nodes, the spec needs 1.",
+          "runbook": "Customer: add GPU nodes to the pool, or agree a smaller model or fewer replicas."
+        },
+        {
+          "code": "gpu_operator_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "No node advertises nvidia.com/gpu and the GPU Operator is not installed.",
+          "runbook": "Customer: install the NVIDIA GPU Operator (or device plugin) so nodes advertise nvidia.com/gpu."
+        },
+        {
+          "code": "external_secrets_required",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "Policy forbids plain Secrets; secrets must come from the external store.",
+          "runbook": "Rendered: secrets come from ExternalSecret objects against the customer's store; no plain Secrets are created."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c14.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 0,
+      "incidentMinutes": 393.0
+    },
+    {
+      "id": "c15",
+      "name": "Granit Building",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 4,
+      "kickoff": 18.4,
+      "probe": 21.0,
+      "installed": 33,
+      "live": 38.2,
+      "daysToLive": 19.7,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "rwx_storage_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "File uploads need a ReadWriteMany class and there is none.",
+          "runbook": "Customer: provide a ReadWriteMany storage class (NFS CSI, CephFS, Azure Files, Filestore, EFS) for file uploads."
+        },
+        {
+          "code": "external_secrets_required",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "Policy forbids plain Secrets; secrets must come from the external store.",
+          "runbook": "Rendered: secrets come from ExternalSecret objects against the customer's store; no plain Secrets are created."
+        },
+        {
+          "code": "oidc_groups_claim_missing",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "Tokens do not carry the 'groups' claim, so RBAC by group cannot work.",
+          "runbook": "Customer: add a groups mapper to the client so the token carries the groups claim."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 1,
+      "incidentMinutes": 397.0
+    },
+    {
+      "id": "c16",
+      "name": "Rentenkasse Mitte",
+      "target": "onprem",
+      "distribution": "openshift",
+      "airgapped": true,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 69.1,
+      "probe": 75.2,
+      "installed": 91,
+      "live": 100.2,
+      "daysToLive": 31.0,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "registry_unreachable",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "customer",
+          "message": "The registry mirror is not reachable from the cluster.",
+          "runbook": "Customer: allow egress to the registry, or stand up the registry mirror named in the spec and sync the image list."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 189.0
+    },
+    {
+      "id": "c17",
+      "name": "Kreisverwaltung Rhein",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 26.2,
+      "probe": 33.0,
+      "installed": 42,
+      "live": 52.2,
+      "daysToLive": 26.0,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 156.0
+    },
+    {
+      "id": "c18",
+      "name": "Ministerium Main",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": true,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 39.4,
+      "probe": 46.2,
+      "installed": 63,
+      "live": 75.8,
+      "daysToLive": 36.4,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "registry_unreachable",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "customer",
+          "message": "The registry mirror is not reachable from the cluster.",
+          "runbook": "Customer: allow egress to the registry, or stand up the registry mirror named in the spec and sync the image list."
+        },
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "rwx_storage_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "File uploads need a ReadWriteMany class and there is none.",
+          "runbook": "Customer: provide a ReadWriteMany storage class (NFS CSI, CephFS, Azure Files, Filestore, EFS) for file uploads."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "oidc_groups_claim_missing",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "Tokens do not carry the 'groups' claim, so RBAC by group cannot work.",
+          "runbook": "Customer: add a groups mapper to the client so the token carries the groups claim."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 0,
+      "incidentMinutes": 85.0
+    },
+    {
+      "id": "c19",
+      "name": "Agentur Ost",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 2,
+      "kickoff": 0.2,
+      "probe": 8.3,
+      "installed": 21,
+      "live": 31.1,
+      "daysToLive": 30.9,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "gpu_operator_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "No node advertises nvidia.com/gpu and the GPU Operator is not installed.",
+          "runbook": "Customer: install the NVIDIA GPU Operator (or device plugin) so nodes advertise nvidia.com/gpu."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 1,
+      "incidentMinutes": 330.0
+    },
+    {
+      "id": "c20",
+      "name": "Kreisverwaltung West",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 1,
+      "kickoff": 55.7,
+      "probe": 61.1,
+      "installed": 91,
+      "live": 101.4,
+      "daysToLive": 45.7,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "gpu_operator_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "No node advertises nvidia.com/gpu and the GPU Operator is not installed.",
+          "runbook": "Customer: install the NVIDIA GPU Operator (or device plugin) so nodes advertise nvidia.com/gpu."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 0,
+      "incidentMinutes": 84.0
+    },
+    {
+      "id": "c21",
+      "name": "Bundesinstitut S\u00fcd",
+      "target": "gke",
+      "distribution": "gke",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 38.8,
+      "probe": 47.6,
+      "installed": 63,
+      "live": 73.5,
+      "daysToLive": 34.7,
+      "failedInstalls": 1,
+      "findings": [
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c21.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 4,
+      "prevented": 1,
+      "incidentMinutes": 272.0
+    },
+    {
+      "id": "c22",
+      "name": "Meridian Health",
+      "target": "onprem",
+      "distribution": "openshift",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 2,
+      "kickoff": 38.2,
+      "probe": 39.8,
+      "installed": 53,
+      "live": 59.0,
+      "daysToLive": 20.8,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "gpu_driver_too_old",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "customer",
+          "message": "NVIDIA driver 525 is older than 535.",
+          "runbook": "Customer: upgrade the NVIDIA driver to the supported major version on the GPU pool."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 1,
+      "incidentMinutes": 391.0
+    },
+    {
+      "id": "c23",
+      "name": "Agentur Nord",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 1,
+      "kickoff": 6.4,
+      "probe": 14.3,
+      "installed": 28,
+      "live": 36.1,
+      "daysToLive": 29.7,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c23.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 5,
+      "prevented": 2,
+      "incidentMinutes": 346.0
+    },
+    {
+      "id": "c24",
+      "name": "Bezirksamt Nord",
+      "target": "gke",
+      "distribution": "gke",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 1,
+      "kickoff": 65.0,
+      "probe": 70.4,
+      "installed": 98,
+      "live": 108.4,
+      "daysToLive": 43.4,
+      "failedInstalls": 1,
+      "findings": [
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "external_secrets_required",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "Policy forbids plain Secrets; secrets must come from the external store.",
+          "runbook": "Rendered: secrets come from ExternalSecret objects against the customer's store; no plain Secrets are created."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c24.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 0,
+      "incidentMinutes": 51.0
+    },
+    {
+      "id": "c25",
+      "name": "Silvan Utilities",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 4,
+      "kickoff": 8.6,
+      "probe": 9.9,
+      "installed": 23,
+      "live": 27.8,
+      "daysToLive": 19.2,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "gpu_operator_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "No node advertises nvidia.com/gpu and the GPU Operator is not installed.",
+          "runbook": "Customer: install the NVIDIA GPU Operator (or device plugin) so nodes advertise nvidia.com/gpu."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "external_secrets_required",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "Policy forbids plain Secrets; secrets must come from the external store.",
+          "runbook": "Rendered: secrets come from ExternalSecret objects against the customer's store; no plain Secrets are created."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c25.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 430.0
+    },
+    {
+      "id": "c26",
+      "name": "Bundesinstitut West",
+      "target": "onprem",
+      "distribution": "openshift",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 1,
+      "kickoff": 32.9,
+      "probe": 42.3,
+      "installed": 63,
+      "live": 74.1,
+      "daysToLive": 41.2,
+      "failedInstalls": 1,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "rwx_storage_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "File uploads need a ReadWriteMany class and there is none.",
+          "runbook": "Customer: provide a ReadWriteMany storage class (NFS CSI, CephFS, Azure Files, Filestore, EFS) for file uploads."
+        },
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and is 1 GPU free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 1,
+      "incidentMinutes": 0.0
+    },
+    {
+      "id": "c27",
+      "name": "Stadtwerke Mitte",
+      "target": "onprem",
+      "distribution": "openshift",
+      "airgapped": true,
+      "sector": "public",
+      "gpus": 1,
+      "kickoff": 37.3,
+      "probe": 45.7,
+      "installed": 70,
+      "live": 77.3,
+      "daysToLive": 40.0,
+      "failedInstalls": 1,
+      "findings": [
+        {
+          "code": "registry_unreachable",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "customer",
+          "message": "The registry mirror is not reachable from the cluster.",
+          "runbook": "Customer: allow egress to the registry, or stand up the registry mirror named in the spec and sync the image list."
+        },
+        {
+          "code": "rwx_storage_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "File uploads need a ReadWriteMany class and there is none.",
+          "runbook": "Customer: provide a ReadWriteMany storage class (NFS CSI, CephFS, Azure Files, Filestore, EFS) for file uploads."
+        },
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and is 1 GPU free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "oidc_groups_claim_missing",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "Tokens do not carry the 'groups' claim, so RBAC by group cannot work.",
+          "runbook": "Customer: add a groups mapper to the client so the token carries the groups claim."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 171.0
+    },
+    {
+      "id": "c28",
+      "name": "Talus Telecom",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 0,
+      "kickoff": 16.4,
+      "probe": 19.2,
+      "installed": 31,
+      "live": 36.3,
+      "daysToLive": 19.9,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 5,
+      "prevented": 2,
+      "incidentMinutes": 267.0
+    },
+    {
+      "id": "c29",
+      "name": "Kreisverwaltung S\u00fcd",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 2,
+      "kickoff": 56.6,
+      "probe": 63.2,
+      "installed": 77,
+      "live": 84.2,
+      "daysToLive": 27.6,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "no_default_storageclass",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "rendered",
+          "message": "No storage class is marked default; volume claims without a class stay Pending.",
+          "runbook": "Rendered: storageClassName set explicitly to the ReadWriteOnce class the probe found."
+        },
+        {
+          "code": "rwx_storage_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "File uploads need a ReadWriteMany class and there is none.",
+          "runbook": "Customer: provide a ReadWriteMany storage class (NFS CSI, CephFS, Azure Files, Filestore, EFS) for file uploads."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 202.0
+    },
+    {
+      "id": "c30",
+      "name": "Kreisverwaltung Ost",
+      "target": "onprem",
+      "distribution": "openshift",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 52.7,
+      "probe": 60.9,
+      "installed": 70,
+      "live": 79.0,
+      "daysToLive": 26.3,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c30.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 6,
+      "prevented": 3,
+      "incidentMinutes": 403.0
+    },
+    {
+      "id": "c31",
+      "name": "Landesamt West",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "public",
+      "gpus": 4,
+      "kickoff": 2.0,
+      "probe": 11.7,
+      "installed": 21,
+      "live": 30.5,
+      "daysToLive": 28.5,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and are 4 GPUs free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 4,
+      "prevented": 0,
+      "incidentMinutes": 432.0
+    },
+    {
+      "id": "c32",
+      "name": "Corvid Aero",
+      "target": "stackit",
+      "distribution": "ske",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 0,
+      "kickoff": 39.5,
+      "probe": 42.0,
+      "installed": 54,
+      "live": 60.0,
+      "daysToLive": 20.5,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "external_secrets_required",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "Policy forbids plain Secrets; secrets must come from the external store.",
+          "runbook": "Rendered: secrets come from ExternalSecret objects against the customer's store; no plain Secrets are created."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c32.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 1,
+      "prevented": 1,
+      "incidentMinutes": 0.0
+    },
+    {
+      "id": "c33",
+      "name": "Ostwind Rail",
+      "target": "eks",
+      "distribution": "eks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 1,
+      "kickoff": 67.2,
+      "probe": 69.1,
+      "installed": 82,
+      "live": 90.1,
+      "daysToLive": 22.9,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "gpu_driver_too_old",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "customer",
+          "message": "NVIDIA driver 525 is older than 535.",
+          "runbook": "Customer: upgrade the NVIDIA driver to the supported major version on the GPU pool."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c33.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 0,
+      "incidentMinutes": 270.0
+    },
+    {
+      "id": "c34",
+      "name": "Borealis Media",
+      "target": "gke",
+      "distribution": "gke",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 4,
+      "kickoff": 53.7,
+      "probe": 54.7,
+      "installed": 69,
+      "live": 74.1,
+      "daysToLive": 20.4,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "gpu_capacity_short",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "3 GPUs on labelled nodes, the spec needs 4.",
+          "runbook": "Customer: add GPU nodes to the pool, or agree a smaller model or fewer replicas."
+        },
+        {
+          "code": "gpu_operator_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "No node advertises nvidia.com/gpu and the GPU Operator is not installed.",
+          "runbook": "Customer: install the NVIDIA GPU Operator (or device plugin) so nodes advertise nvidia.com/gpu."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        }
+      ],
+      "incidents": 4,
+      "prevented": 1,
+      "incidentMinutes": 312.0
+    },
+    {
+      "id": "c35",
+      "name": "Quarz Automotive",
+      "target": "gke",
+      "distribution": "gke",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 2,
+      "kickoff": 61.2,
+      "probe": 63.6,
+      "installed": 76,
+      "live": 84.0,
+      "daysToLive": 22.8,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "ingress_class_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "No default IngressClass and none named in the spec.",
+          "runbook": "Rendered: ingressClassName set to the class the probe listed."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 0,
+      "incidentMinutes": 181.0
+    },
+    {
+      "id": "c36",
+      "name": "Ministerium Ost",
+      "target": "onprem",
+      "distribution": "rke2",
+      "airgapped": true,
+      "sector": "public",
+      "gpus": 0,
+      "kickoff": 32.3,
+      "probe": 40.0,
+      "installed": 63,
+      "live": 70.8,
+      "daysToLive": 38.5,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "registry_unreachable",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "customer",
+          "message": "The registry mirror is not reachable from the cluster.",
+          "runbook": "Customer: allow egress to the registry, or stand up the registry mirror named in the spec and sync the image list."
+        },
+        {
+          "code": "private_ca_untrusted",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "rendered",
+          "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+          "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c36.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 2,
+      "prevented": 1,
+      "incidentMinutes": 113.0
+    },
+    {
+      "id": "c37",
+      "name": "Lumen Retail",
+      "target": "aks",
+      "distribution": "aks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 1,
+      "kickoff": 2.6,
+      "probe": 4.1,
+      "installed": 17,
+      "live": 24.6,
+      "daysToLive": 22.0,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "gpu_operator_missing",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "No node advertises nvidia.com/gpu and the GPU Operator is not installed.",
+          "runbook": "Customer: install the NVIDIA GPU Operator (or device plugin) so nodes advertise nvidia.com/gpu."
+        },
+        {
+          "code": "quota_too_low",
+          "severity": "blocker",
+          "stage": "schedule",
+          "resolution": "customer",
+          "message": "Quota team-quota is below the medium profile (12 CPU, 48Gi).",
+          "runbook": "Customer: raise the namespace ResourceQuota to the profile's requests, or agree a smaller profile."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 4,
+      "prevented": 0,
+      "incidentMinutes": 431.0
+    },
+    {
+      "id": "c38",
+      "name": "Fjord Reinsurance",
+      "target": "gke",
+      "distribution": "gke",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 1,
+      "kickoff": 68.5,
+      "probe": 70.3,
+      "installed": 87,
+      "live": 93.5,
+      "daysToLive": 25.0,
+      "failedInstalls": 1,
+      "findings": [
+        {
+          "code": "egress_proxy_required",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "rendered",
+          "message": "Direct egress is blocked; the registry is reachable through the proxy.",
+          "runbook": "Rendered: HTTP(S)_PROXY and NO_PROXY set on every workload from the spec's proxy."
+        },
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and is 1 GPU free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "oidc_issuer_unreachable",
+          "severity": "blocker",
+          "stage": "identity",
+          "resolution": "customer",
+          "message": "The IdP's discovery document is not reachable from the cluster.",
+          "runbook": "Customer: allow egress from the cluster to the IdP, or publish the issuer on an internal address."
+        },
+        {
+          "code": "dns_record_missing",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "customer",
+          "message": "rag.c38.example does not resolve.",
+          "runbook": "Customer: create the DNS record for the platform domain pointing at the ingress load balancer."
+        }
+      ],
+      "incidents": 3,
+      "prevented": 1,
+      "incidentMinutes": 140.0
+    },
+    {
+      "id": "c39",
+      "name": "Basalt Chemicals",
+      "target": "aks",
+      "distribution": "aks",
+      "airgapped": false,
+      "sector": "enterprise",
+      "gpus": 4,
+      "kickoff": 64.2,
+      "probe": 66.6,
+      "installed": 79,
+      "live": 83.6,
+      "daysToLive": 19.4,
+      "failedInstalls": 0,
+      "findings": [
+        {
+          "code": "registry_unreachable",
+          "severity": "blocker",
+          "stage": "pull",
+          "resolution": "customer",
+          "message": "The registry is blocked, also through the proxy.",
+          "runbook": "Customer: allow egress to the registry, or stand up the registry mirror named in the spec and sync the image list."
+        },
+        {
+          "code": "gpu_unknown",
+          "severity": "unknown",
+          "stage": "schedule",
+          "resolution": "ask",
+          "message": "No permission to read nodes. Ask: is the GPU Operator installed, which driver, and are 4 GPUs free?",
+          "runbook": "Ask the customer the targeted question in the message."
+        },
+        {
+          "code": "external_secrets_required",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "Policy forbids plain Secrets; secrets must come from the external store.",
+          "runbook": "Rendered: secrets come from ExternalSecret objects against the customer's store; no plain Secrets are created."
+        },
+        {
+          "code": "psa_restricted",
+          "severity": "blocker",
+          "stage": "start",
+          "resolution": "rendered",
+          "message": "The namespace enforces the restricted Pod Security level.",
+          "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+        },
+        {
+          "code": "network_default_deny",
+          "severity": "blocker",
+          "stage": "serve",
+          "resolution": "rendered",
+          "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+          "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+        }
+      ],
+      "incidents": 0,
+      "prevented": 0,
+      "incidentMinutes": 0.0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "_note": "Frozen before the held-out run. Paths point into a study result; ref gates compare with another design.",
+  "gates": [
+    {"id": "faster_live", "text": "Median kickoff-to-live at most 75% of the status quo", "path": "designs.platform.daysToLiveMedian", "op": "<=", "ref": "designs.checklist.daysToLiveMedian", "factor": 0.75},
+    {"id": "found_before_install", "text": "At least 85% of blockers known before the first install attempt", "path": "designs.platform.knownBeforeInstall", "op": ">=", "value": 0.85},
+    {"id": "no_false_alarms", "text": "The preflight raises no blocker the environment does not have", "path": "designs.platform.falseAlarms", "op": "<=", "value": 0},
+    {"id": "failed_installs", "text": "At most 0.5 failed install attempts per engagement", "path": "designs.platform.failedInstallsPerEngagement", "op": "<=", "value": 0.5},
+    {"id": "engineer_hours", "text": "Engineer hours to live at most 60% of the status quo", "path": "designs.platform.hoursToLive", "op": "<=", "ref": "designs.checklist.hoursToLive", "factor": 0.6},
+    {"id": "incident_minutes", "text": "Customer-visible incident minutes at most 40% of the status quo", "path": "designs.platform.incidentMinutesPerCustomerMonth", "op": "<=", "ref": "designs.checklist.incidentMinutesPerCustomerMonth", "factor": 0.4},
+    {"id": "wrong_cause", "text": "At most 5 wrong causes acted on per 100 incidents", "path": "designs.platform.wrongCauseActedPer100", "op": "<=", "value": 5},
+    {"id": "release_hits", "text": "Customers hit by a bad release at most 25% of upgrading everyone at once", "path": "designs.platform.releaseHits", "op": "<=", "ref": "designs.all_at_once.releaseHits", "factor": 0.25}
+  ]
+}

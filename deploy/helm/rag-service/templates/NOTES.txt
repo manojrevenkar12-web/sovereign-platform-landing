@@ -1,0 +1,2 @@
+rag-service {{ .Chart.AppVersion }} is installed as {{ include "rag.name" . }} in {{ .Release.Namespace }}.
+Check it: helm test {{ .Release.Name }} -n {{ .Release.Namespace }}

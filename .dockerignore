@@ -1,0 +1,9 @@
+.git
+reports
+console
+docs
+tests
+lab
+world
+deploy
+**/__pycache__

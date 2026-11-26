@@ -1,0 +1,43 @@
+{
+  "rendered": [
+    {
+      "code": "mirror_missing_images",
+      "stage": "pull",
+      "message": "2 images are missing from the mirror.",
+      "runbook": "Rendered: image list and a skopeo sync script for the customer's mirror; the customer runs it once."
+    },
+    {
+      "code": "psa_restricted",
+      "stage": "start",
+      "message": "The namespace enforces the restricted Pod Security level.",
+      "runbook": "Rendered: the restricted-compliant profile (non-root, read-only root filesystem, no capabilities, RuntimeDefault seccomp)."
+    },
+    {
+      "code": "private_ca_untrusted",
+      "stage": "identity",
+      "message": "The IdP's certificate is signed by a CA the workloads do not trust.",
+      "runbook": "Rendered once the customer sends the CA bundle: mounted into every workload and the IdP client."
+    },
+    {
+      "code": "network_default_deny",
+      "stage": "serve",
+      "message": "A default-deny NetworkPolicy blocks traffic between our pods.",
+      "runbook": "Rendered: NetworkPolicies that allow ingress-controller to API, API to vector store, and egress to DNS, IdP and model endpoint."
+    }
+  ],
+  "customer": [
+    {
+      "code": "rwx_storage_missing",
+      "stage": "schedule",
+      "message": "File uploads need a ReadWriteMany class and there is none.",
+      "runbook": "Customer: provide a ReadWriteMany storage class (NFS CSI, CephFS, Azure Files, Filestore, EFS) for file uploads."
+    },
+    {
+      "code": "gpu_driver_too_old",
+      "stage": "start",
+      "message": "NVIDIA driver 525 is older than 535.",
+      "runbook": "Customer: upgrade the NVIDIA driver to the supported major version on the GPU pool."
+    }
+  ],
+  "ask": []
+}

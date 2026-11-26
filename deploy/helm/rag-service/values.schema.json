@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["image", "replicaCount", "resources", "storage", "networkPolicy", "secrets"],
+  "properties": {
+    "image": {"type": "object", "required": ["registry", "repository", "tag"],
+              "properties": {"registry": {"type": "string", "minLength": 1}, "repository": {"type": "string", "minLength": 1}, "tag": {"type": "string", "minLength": 1},
+                             "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}}},
+    "replicaCount": {"type": "integer", "minimum": 1, "maximum": 20},
+    "proxy": {"type": "object", "properties": {"enabled": {"type": "boolean"}}},
+    "secrets": {"type": "object", "properties": {"mode": {"enum": ["kubernetes", "external"]}}},
+    "storage": {"type": "object", "required": ["size"], "properties": {"className": {"type": "string"}, "size": {"type": "string", "pattern": "^[0-9]+(Mi|Gi|Ti)$"}}},
+    "gpu": {"type": "object", "properties": {"count": {"type": "integer", "minimum": 0}}},
+    "podSecurity": {"type": "object", "properties": {"profile": {"enum": ["restricted"]}}}
+  }
+}

@@ -1,0 +1,5 @@
+haystack-ai==3.5.0
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+prometheus-client>=0.20,<1
+pyyaml>=6

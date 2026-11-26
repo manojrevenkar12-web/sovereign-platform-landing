@@ -1,0 +1,379 @@
+{
+  "_note": "The simulated customer estates. Only world/ reads this file; the platform never does.",
+  "engagements": 40,
+  "horizonDays": 196,
+  "kickoffSpreadDays": 70,
+  "targets": {
+    "eks": 0.22,
+    "gke": 0.12,
+    "aks": 0.18,
+    "stackit": 0.24,
+    "onprem": 0.24
+  },
+  "airgapped": {
+    "eks": 0.0,
+    "gke": 0.0,
+    "aks": 0.05,
+    "stackit": 0.25,
+    "onprem": 0.65
+  },
+  "publicSector": {
+    "eks": 0.15,
+    "gke": 0.1,
+    "aks": 0.3,
+    "stackit": 0.8,
+    "onprem": 0.7
+  },
+  "gpuShare": 0.55,
+  "rwxShare": 0.5,
+  "restrictedRbacShare": {
+    "public": 0.45,
+    "enterprise": 0.15
+  },
+  "probeAccessDays": {
+    "public": [
+      3,
+      6,
+      12
+    ],
+    "enterprise": [
+      1,
+      2,
+      4
+    ]
+  },
+  "acceptanceDays": {
+    "public": [
+      5,
+      9,
+      15
+    ],
+    "enterprise": [
+      3,
+      5,
+      9
+    ]
+  },
+  "installWindowEveryDays": {
+    "public": 7,
+    "enterprise": 1
+  },
+  "plannedInstallDay": 14,
+  "blockers": {
+    "oidc_issuer_unreachable": {
+      "stage": "identity",
+      "rate": 0.22,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        2,
+        5,
+        12
+      ],
+      "questionnaire": 0.35,
+      "probe": 0.95
+    },
+    "oidc_groups_claim_missing": {
+      "stage": "identity",
+      "rate": 0.3,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        1,
+        3,
+        8
+      ],
+      "questionnaire": 0.45,
+      "probe": 0.9
+    },
+    "dns_record_missing": {
+      "stage": "serve",
+      "rate": 0.25,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        1,
+        2,
+        6
+      ],
+      "questionnaire": 0.6,
+      "probe": 0.98
+    },
+    "private_ca_untrusted": {
+      "stage": "identity",
+      "rate": 0.35,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        1,
+        2,
+        5
+      ],
+      "questionnaire": 0.4,
+      "probe": 0.95
+    },
+    "egress_proxy_required": {
+      "stage": "pull",
+      "rate": 0.3,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        1,
+        3,
+        7
+      ],
+      "questionnaire": 0.55,
+      "probe": 0.97
+    },
+    "registry_unreachable": {
+      "stage": "pull",
+      "rate": 0.12,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        3,
+        7,
+        15
+      ],
+      "questionnaire": 0.5,
+      "probe": 0.98,
+      "airgappedRate": 0.9
+    },
+    "mirror_missing_images": {
+      "stage": "pull",
+      "rate": 0.0,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        1,
+        3,
+        6
+      ],
+      "questionnaire": 0.15,
+      "probe": 0.95,
+      "airgappedRate": 0.6
+    },
+    "no_default_storageclass": {
+      "stage": "schedule",
+      "rate": 0.25,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        1,
+        2,
+        4
+      ],
+      "questionnaire": 0.3,
+      "probe": 0.99
+    },
+    "rwx_storage_missing": {
+      "stage": "schedule",
+      "rate": 0.4,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        4,
+        8,
+        20
+      ],
+      "questionnaire": 0.45,
+      "probe": 0.97,
+      "onlyIf": "rwx"
+    },
+    "gpu_operator_missing": {
+      "stage": "schedule",
+      "rate": 0.35,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        2,
+        5,
+        10
+      ],
+      "questionnaire": 0.5,
+      "probe": 0.95,
+      "onlyIf": "gpu",
+      "rbacHidden": true
+    },
+    "gpu_driver_too_old": {
+      "stage": "start",
+      "rate": 0.2,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        3,
+        6,
+        14
+      ],
+      "questionnaire": 0.2,
+      "probe": 0.9,
+      "onlyIf": "gpu",
+      "rbacHidden": true
+    },
+    "gpu_capacity_short": {
+      "stage": "schedule",
+      "rate": 0.2,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        5,
+        12,
+        30
+      ],
+      "questionnaire": 0.35,
+      "probe": 0.9,
+      "onlyIf": "gpu",
+      "rbacHidden": true
+    },
+    "psa_restricted": {
+      "stage": "start",
+      "rate": 0.4,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        2,
+        4,
+        10
+      ],
+      "questionnaire": 0.2,
+      "probe": 0.99
+    },
+    "quota_too_low": {
+      "stage": "schedule",
+      "rate": 0.25,
+      "vendorConfigurable": false,
+      "customerFixDays": [
+        1,
+        3,
+        8
+      ],
+      "questionnaire": 0.3,
+      "probe": 0.99
+    },
+    "network_default_deny": {
+      "stage": "serve",
+      "rate": 0.35,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        1,
+        3,
+        7
+      ],
+      "questionnaire": 0.25,
+      "probe": 0.99
+    },
+    "ingress_class_missing": {
+      "stage": "serve",
+      "rate": 0.2,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        1,
+        2,
+        4
+      ],
+      "questionnaire": 0.3,
+      "probe": 0.99
+    },
+    "external_secrets_required": {
+      "stage": "start",
+      "rate": 0.25,
+      "vendorConfigurable": true,
+      "customerFixDays": [
+        2,
+        4,
+        9
+      ],
+      "questionnaire": 0.5,
+      "probe": 0.9
+    }
+  },
+  "publicSectorBlockerFactor": 1.3,
+  "incidents": {
+    "_note": "Per live customer per 30 days. preventable: share that a proactive alert with lead time would have prevented.",
+    "cert_expiry": {
+      "rate": 0.06,
+      "preventable": 0.95,
+      "fixMinutes": [
+        20,
+        45,
+        120
+      ]
+    },
+    "pvc_disk_full": {
+      "rate": 0.12,
+      "preventable": 0.8,
+      "fixMinutes": [
+        30,
+        60,
+        180
+      ]
+    },
+    "idp_key_rotation": {
+      "rate": 0.08,
+      "preventable": 0.0,
+      "fixMinutes": [
+        15,
+        30,
+        90
+      ]
+    },
+    "gpu_node_lost": {
+      "rate": 0.1,
+      "preventable": 0.0,
+      "fixMinutes": [
+        30,
+        90,
+        240
+      ],
+      "onlyIf": "gpu"
+    },
+    "oom_on_ingest": {
+      "rate": 0.15,
+      "preventable": 0.3,
+      "fixMinutes": [
+        15,
+        40,
+        120
+      ]
+    },
+    "upstream_llm_slow": {
+      "rate": 0.12,
+      "preventable": 0.0,
+      "fixMinutes": [
+        20,
+        60,
+        180
+      ]
+    },
+    "image_pull_failure": {
+      "rate": 0.05,
+      "preventable": 0.0,
+      "fixMinutes": [
+        20,
+        45,
+        120
+      ],
+      "onlyIf": "airgapped"
+    }
+  },
+  "signatureShown": 0.82,
+  "noiseLineRate": 0.35,
+  "customerNoticesMinutes": [
+    20,
+    75,
+    300
+  ],
+  "alertMinutes": [
+    2,
+    5,
+    12
+  ],
+  "releases": {
+    "everyDays": 28,
+    "firstDay": 35,
+    "breakChance": 0.45,
+    "declaredShare": 0.55,
+    "features": [
+      "airgapped",
+      "openshift",
+      "k8s_below_1_29",
+      "gpu",
+      "rwx",
+      "stackit"
+    ],
+    "rollbackMinutes": [
+      40,
+      90,
+      240
+    ]
+  },
+  "targetedQuestion": 0.8,
+  "manualConfigErrorRate": 0.2
+}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rag-service
+description: A Haystack retrieval service, packaged to land in customer clusters that enforce restricted Pod Security and default-deny networking.
+type: application
+version: 0.3.0
+appVersion: "0.3.0"

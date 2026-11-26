@@ -1,0 +1,31 @@
+[project]
+name = "sovereign-platform-landing"
+version = "0.3.0"
+description = "Land a self-hosted RAG/agent platform in customers' own clusters: preflight, render, readiness, upgrade waves, RCA."
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+service = ["haystack-ai>=2.10", "fastapi>=0.110", "uvicorn>=0.29", "prometheus-client>=0.20"]
+dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
+
+[project.scripts]
+landing = "landing.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["landing", "world", "lab", "service"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

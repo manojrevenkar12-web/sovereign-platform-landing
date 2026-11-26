@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "rag.name" . }}
+  labels: {{- include "rag.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "rag.name" . }}-headless
+  replicas: {{ .Values.replicaCount }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: {{- include "rag.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "rag.labels" . | nindent 8 }}
+      annotations:
+        checksum/values: {{ toJson .Values | sha256sum | trunc 16 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {{- include "rag.podSecurityContext" . | nindent 8 }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if gt (int .Values.gpu.count) 0 }}
+      {{- with .Values.gpu.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.gpu.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- end }}
+      containers:
+        - name: rag-service
+          image: {{ include "rag.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext: {{- include "rag.containerSecurityContext" . | nindent 12 }}
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: DATA_DIR, value: /data}
+            - {name: OIDC_ISSUER, value: {{ .Values.oidc.issuer | quote }}}
+            - {name: OIDC_GROUPS_CLAIM, value: {{ .Values.oidc.groupsClaim | quote }}}
+            {{- if .Values.proxy.enabled }}
+            - {name: HTTP_PROXY, value: {{ .Values.proxy.http | quote }}}
+            - {name: HTTPS_PROXY, value: {{ .Values.proxy.https | quote }}}
+            - {name: NO_PROXY, value: {{ .Values.proxy.noProxy | quote }}}
+            {{- end }}
+            {{- if .Values.caBundle.enabled }}
+            - {name: SSL_CERT_FILE, value: /etc/ssl/customer/{{ .Values.caBundle.key }}}
+            - {name: REQUESTS_CA_BUNDLE, value: /etc/ssl/customer/{{ .Values.caBundle.key }}}
+            {{- end }}
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ include "rag.name" . }}-oidc, key: client-secret, optional: true}
+          {{- $gpu := int .Values.gpu.count }}
+          resources:
+            requests: {{- toYaml .Values.resources.requests | nindent 14 }}
+            limits:
+              memory: {{ .Values.resources.limits.memory }}
+              {{- if gt $gpu 0 }}
+              nvidia.com/gpu: {{ $gpu }}
+              {{- end }}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+            {{- if .Values.caBundle.enabled }}
+            - {name: customer-ca, mountPath: /etc/ssl/customer, readOnly: true}
+            {{- end }}
+            {{- if .Values.uploads.enabled }}
+            - {name: uploads, mountPath: /uploads}
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 1Gi}
+        {{- if .Values.caBundle.enabled }}
+        - name: customer-ca
+          configMap: {name: {{ .Values.caBundle.configMapName }}}
+        {{- end }}
+        {{- if .Values.uploads.enabled }}
+        - name: uploads
+          persistentVolumeClaim: {claimName: {{ include "rag.name" . }}-uploads}
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- if .Values.storage.className }}
+        storageClassName: {{ .Values.storage.className }}
+        {{- end }}
+        resources:
+          requests: {storage: {{ .Values.storage.size }}}

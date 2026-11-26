@@ -1,0 +1,288 @@
+{
+  "seeds": [
+    501,
+    502,
+    503,
+    504
+  ],
+  "perSeed": {
+    "engagements": 40,
+    "blockers": 179.0,
+    "incidents": 148.2
+  },
+  "designs": {
+    "checklist": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 35.3175,
+      "daysToLiveP90": 65.7175,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.3867,
+      "probeFound": 0.0,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 2.3875,
+      "hoursToLive": 54.0275,
+      "renderedShare": 0.0,
+      "incidentMinutesPerCustomerMonth": 206.14,
+      "incidentsPrevented": 0.0,
+      "wrongCauseActedPer100": 11.31,
+      "rcaRight": 0.8869,
+      "toEngineer": 0.0,
+      "releaseHits": 16,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 2.4977
+    },
+    "agent_unchecked": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 35.3175,
+      "daysToLiveP90": 65.7175,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.3867,
+      "probeFound": 0.0,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 2.3875,
+      "hoursToLive": 54.0275,
+      "renderedShare": 0.0,
+      "incidentMinutesPerCustomerMonth": 160.44,
+      "incidentsPrevented": 0.0,
+      "wrongCauseActedPer100": 20.7925,
+      "rcaRight": 0.7921,
+      "toEngineer": 0.0,
+      "releaseHits": 16,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 1.6347
+    },
+    "platform": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 24.1525,
+      "daysToLiveP90": 38.8575,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.9692,
+      "probeFound": 0.8724,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 0.1375,
+      "hoursToLive": 24.21,
+      "renderedShare": 0.5396,
+      "incidentMinutesPerCustomerMonth": 42.435,
+      "incidentsPrevented": 0.3242,
+      "wrongCauseActedPer100": 1.4875,
+      "rcaRight": 0.9851,
+      "toEngineer": 0.3388,
+      "releaseHits": 1.25,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 0.5743
+    },
+    "no_preflight": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 33.6925,
+      "daysToLiveP90": 63.2075,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.3867,
+      "probeFound": 0.0,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 2.2563,
+      "hoursToLive": 33.8325,
+      "renderedShare": 0.5396,
+      "incidentMinutesPerCustomerMonth": 43.3725,
+      "incidentsPrevented": 0.3151,
+      "wrongCauseActedPer100": 1.5775,
+      "rcaRight": 0.9842,
+      "toEngineer": 0.3294,
+      "releaseHits": 1.25,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 0.5727
+    },
+    "no_render": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 24.695,
+      "daysToLiveP90": 44.3075,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.9692,
+      "probeFound": 0.8724,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 0.6312,
+      "hoursToLive": 34.23,
+      "renderedShare": 0.0,
+      "incidentMinutesPerCustomerMonth": 43.0375,
+      "incidentsPrevented": 0.3207,
+      "wrongCauseActedPer100": 1.4875,
+      "rcaRight": 0.9851,
+      "toEngineer": 0.3388,
+      "releaseHits": 1.25,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 0.577
+    },
+    "no_readiness": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 25.6525,
+      "daysToLiveP90": 40.3575,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.9692,
+      "probeFound": 0.8724,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 0.1375,
+      "hoursToLive": 37.21,
+      "renderedShare": 0.5396,
+      "incidentMinutesPerCustomerMonth": 130.9225,
+      "incidentsPrevented": 0.0,
+      "wrongCauseActedPer100": 1.7675,
+      "rcaRight": 0.9823,
+      "toEngineer": 0.333,
+      "releaseHits": 1.25,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 0.571
+    },
+    "all_at_once": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 24.1525,
+      "daysToLiveP90": 38.8575,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.9692,
+      "probeFound": 0.8724,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 0.1375,
+      "hoursToLive": 24.21,
+      "renderedShare": 0.5396,
+      "incidentMinutesPerCustomerMonth": 56.3575,
+      "incidentsPrevented": 0.3242,
+      "wrongCauseActedPer100": 1.4875,
+      "rcaRight": 0.9851,
+      "toEngineer": 0.3388,
+      "releaseHits": 17.25,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 1.8015
+    },
+    "rca_unchecked": {
+      "engagements": 40,
+      "liveByHorizon": 1.0,
+      "daysToLiveMedian": 24.1525,
+      "daysToLiveP90": 38.8575,
+      "blockersPerEngagement": 4.475,
+      "knownBeforeInstall": 0.9692,
+      "probeFound": 0.8724,
+      "falseAlarms": 0,
+      "failedInstallsPerEngagement": 0.1375,
+      "hoursToLive": 24.21,
+      "renderedShare": 0.5396,
+      "incidentMinutesPerCustomerMonth": 47.3075,
+      "incidentsPrevented": 0.3242,
+      "wrongCauseActedPer100": 22.5075,
+      "rcaRight": 0.7749,
+      "toEngineer": 0.0,
+      "releaseHits": 1.25,
+      "breakingReleases": 2.5,
+      "opsHoursPerCustomerMonth": 0.47
+    }
+  },
+  "labels": {
+    "checklist": "Kickoff questionnaire, hand-edited values, customer reports incidents (status quo)",
+    "agent_unchecked": "Status quo plus a triage agent whose causes are acted on unchecked",
+    "platform": "Preflight, rendered config, readiness contract, upgrade waves, checked RCA",
+    "no_preflight": "Platform without the preflight probe",
+    "no_render": "Platform with findings, but every fix done by hand or by the customer",
+    "no_readiness": "Platform without SLO burn-rate and proactive alerts",
+    "all_at_once": "Platform upgrading every customer at once",
+    "rca_unchecked": "Platform acting on the model's cause without checks"
+  },
+  "preflightByBlocker": {
+    "dns_record_missing": {
+      "cases": 51,
+      "probeFound": 0.9608,
+      "rendered": false
+    },
+    "egress_proxy_required": {
+      "cases": 49,
+      "probeFound": 0.8571,
+      "rendered": true
+    },
+    "external_secrets_required": {
+      "cases": 46,
+      "probeFound": 0.8696,
+      "rendered": true
+    },
+    "gpu_capacity_short": {
+      "cases": 15,
+      "probeFound": 0.6667,
+      "rendered": false
+    },
+    "gpu_driver_too_old": {
+      "cases": 23,
+      "probeFound": 0.2174,
+      "rendered": false
+    },
+    "gpu_operator_missing": {
+      "cases": 40,
+      "probeFound": 0.675,
+      "rendered": false
+    },
+    "ingress_class_missing": {
+      "cases": 37,
+      "probeFound": 0.973,
+      "rendered": true
+    },
+    "mirror_missing_images": {
+      "cases": 18,
+      "probeFound": 0.0,
+      "rendered": true
+    },
+    "network_default_deny": {
+      "cases": 59,
+      "probeFound": 1.0,
+      "rendered": true
+    },
+    "no_default_storageclass": {
+      "cases": 45,
+      "probeFound": 1.0,
+      "rendered": true
+    },
+    "oidc_groups_claim_missing": {
+      "cases": 47,
+      "probeFound": 0.3617,
+      "rendered": false
+    },
+    "oidc_issuer_unreachable": {
+      "cases": 41,
+      "probeFound": 0.9512,
+      "rendered": false
+    },
+    "private_ca_untrusted": {
+      "cases": 60,
+      "probeFound": 0.6167,
+      "rendered": true
+    },
+    "psa_restricted": {
+      "cases": 73,
+      "probeFound": 0.9863,
+      "rendered": true
+    },
+    "quota_too_low": {
+      "cases": 49,
+      "probeFound": 1.0,
+      "rendered": false
+    },
+    "registry_unreachable": {
+      "cases": 39,
+      "probeFound": 1.0,
+      "rendered": false
+    },
+    "rwx_storage_missing": {
+      "cases": 24,
+      "probeFound": 0.9583,
+      "rendered": false
+    }
+  },
+  "daysSaved": {
+    "medianDaysSaved": 10.5,
+    "ci90": [
+      8.5,
+      13.5
+    ],
+    "pairs": 160
+  }
+}

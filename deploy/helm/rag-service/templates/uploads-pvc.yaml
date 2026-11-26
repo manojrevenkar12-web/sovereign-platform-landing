@@ -1,0 +1,14 @@
+{{- if .Values.uploads.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "rag.name" . }}-uploads
+  labels: {{- include "rag.labels" . | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteMany"]
+  {{- if .Values.uploads.className }}
+  storageClassName: {{ .Values.uploads.className }}
+  {{- end }}
+  resources:
+    requests: {storage: {{ .Values.uploads.size }}}
+{{- end }}

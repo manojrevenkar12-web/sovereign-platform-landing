@@ -1,0 +1,46 @@
+image:
+  registry: registry.landesamt-nord.example/hep
+  repository: sovereign-platform-landing/rag-service
+  tag: 0.3.0
+  pullPolicy: IfNotPresent
+replicaCount: 2
+resources:
+  requests:
+    cpu: '2'
+    memory: 4Gi
+  limits:
+    memory: 6Gi
+oidc:
+  issuer: https://idp.landesamt-nord.example/realms/main
+  groupsClaim: groups
+ingress:
+  enabled: true
+  className: ''
+  host: rag.landesamt-nord.example
+proxy:
+  enabled: false
+caBundle:
+  enabled: true
+  configMapName: customer-ca-bundle
+  key: ca.crt
+networkPolicy:
+  enabled: true
+secrets:
+  mode: kubernetes
+storage:
+  className: ''
+  size: 20Gi
+uploads:
+  enabled: true
+  className: ''
+  size: 50Gi
+gpu:
+  count: 2
+  nodeSelector:
+    nvidia.com/gpu.present: 'true'
+  tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+podSecurity:
+  profile: restricted

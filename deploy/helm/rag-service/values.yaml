@@ -1,0 +1,53 @@
+# Rendered per customer by `landing render`; these are the defaults.
+image:
+  registry: ghcr.io/manojrevenkar12-web
+  repository: sovereign-platform-landing/rag-service
+  tag: "0.3.0"
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+replicaCount: 1
+resources:
+  requests: {cpu: "500m", memory: 1Gi}
+  limits: {memory: 2Gi}
+oidc:
+  issuer: ""
+  groupsClaim: groups
+ingress:
+  enabled: false
+  className: ""
+  host: rag.example
+  tlsSecretName: ""
+proxy:
+  enabled: false
+  http: ""
+  https: ""
+  noProxy: ""
+caBundle:
+  enabled: false
+  configMapName: customer-ca-bundle
+  key: ca.crt
+networkPolicy:
+  enabled: true
+  ingressNamespace: ingress-nginx
+  monitoringNamespace: monitoring
+  egressHttpsCidrs: ["0.0.0.0/0"]
+  proxyPort: 3128
+secrets:
+  mode: kubernetes
+  storeKind: ClusterSecretStore
+  storeName: customer-vault
+storage:
+  className: ""
+  size: 5Gi
+uploads:
+  enabled: false
+  className: ""
+  size: 20Gi
+gpu:
+  count: 0
+  nodeSelector: {}
+  tolerations: []
+podSecurity:
+  profile: restricted
+monitoring:
+  serviceMonitor: false

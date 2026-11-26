@@ -1,0 +1,19 @@
+# An example public-sector customer on STACKIT, air-gapped, with GPUs. What they tell us at kickoff.
+name: landesamt-nord
+displayName: Landesamt Nord
+target: stackit
+distribution: ske
+airgapped: true
+sector: public
+domain: rag.landesamt-nord.example
+identity:
+  protocol: oidc
+  issuer: https://idp.landesamt-nord.example/realms/main
+  groupsClaim: groups
+registryMirror: registry.landesamt-nord.example/hep
+gpus: 2
+needsRwx: true
+profile: medium
+slo:
+  availability: 99.5
+  p95LatencySeconds: 4.0

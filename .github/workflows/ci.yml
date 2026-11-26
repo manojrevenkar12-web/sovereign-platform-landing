@@ -1,0 +1,113 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -e '.[dev,service]'
+      - name: Lint
+        run: ruff check .
+      - name: Tests (platform, world, lab, service, invariants)
+        run: pytest -q
+      - name: Dev results reproduce exactly and pass the gates
+        run: python -m lab dev --check
+      - name: README, REPORT and the console data agree with the reports
+        run: |
+          python -m lab report
+          git diff --exit-code README.md REPORT.md console/data
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - name: Helm lint and schema-check the rendered manifests
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          helm lint deploy/helm/rag-service -f deploy/examples/landesamt-nord/values.yaml
+          for v in deploy/helm/rag-service/values.yaml deploy/examples/landesamt-nord/values.yaml; do
+            helm template hep deploy/helm/rag-service -f "$v" | ./kubeconform -strict -summary -ignore-missing-schemas
+          done
+      - name: Prometheus rules check and unit tests
+        run: |
+          curl -sSL https://github.com/prometheus/prometheus/releases/download/v2.55.1/prometheus-2.55.1.linux-amd64.tar.gz | tar xz --strip-components=1 prometheus-2.55.1.linux-amd64/promtool
+          ./promtool check rules deploy/examples/landesamt-nord/rules.promtool.yaml
+          ./promtool test rules deploy/prometheus/tests.yaml
+      - name: Terraform format and validate every target
+        run: |
+          terraform fmt -check -recursive -diff deploy/terraform
+          for t in deploy/terraform/targets/*/; do
+            echo "== $t"
+            terraform -chdir="$t" init -backend=false -input=false >/dev/null
+            terraform -chdir="$t" validate
+          done
+
+  kind:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/manojrevenkar12-web/sovereign-platform-landing/rag-service:0.3.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: landing
+      - name: Build the service image and load it into the cluster
+        run: |
+          docker build -f service/Dockerfile -t "$IMAGE" .
+          kind load docker-image "$IMAGE" --name landing
+      - run: pip install -e .
+      - name: The customer's cluster as we find it
+        run: scripts/ci/customer-setup.sh
+      - name: Probe and preflight find exactly what is wrong
+        run: |
+          landing probe customers/kind-ci.yaml --image "$IMAGE" -o snapshot.json
+          landing preflight customers/kind-ci.yaml snapshot.json
+          landing preflight customers/kind-ci.yaml snapshot.json --json > findings.json
+          python scripts/ci/assert_findings.py findings.json \
+            dns_record_missing,network_default_deny,no_default_storageclass,oidc_issuer_unreachable,psa_restricted,quota_too_low
+      - name: The customer follows the runbook for the quota; the probe confirms it
+        run: |
+          kubectl -n hep patch resourcequota team-quota --type merge -p '{"spec":{"hard":{"requests.cpu":"8","requests.memory":"32Gi"}}}'
+          landing probe customers/kind-ci.yaml --image "$IMAGE" -o snapshot.json
+          landing preflight customers/kind-ci.yaml snapshot.json --json > findings.json
+          python scripts/ci/assert_findings.py findings.json \
+            dns_record_missing,network_default_deny,no_default_storageclass,oidc_issuer_unreachable,psa_restricted
+      - name: Render and install into the restricted, default-deny namespace
+        run: |
+          landing render customers/kind-ci.yaml snapshot.json --out out/kind-ci
+          cat out/kind-ci/values.yaml
+          helm install hep deploy/helm/rag-service -n hep -f out/kind-ci/values.yaml --wait --timeout 5m
+          kubectl -n hep get pods,pvc,networkpolicy
+      - name: The platform answers through its own network policy
+        run: helm test hep -n hep --logs
+      - name: Metrics the readiness contract alerts on are exposed
+        run: |
+          kubectl -n hep port-forward svc/hep-rag 8080:8080 &
+          sleep 3
+          curl -sf -X POST localhost:8080/query -H 'content-type: application/json' -d '{"query":"Förderung Antrag"}' | python3 -m json.tool
+          curl -sf localhost:8080/metrics | grep -E '^http_requests_total\{code="200",route="/query"\}'
+      - name: Diagnostics
+        if: failure()
+        run: |
+          kubectl get events -A --sort-by=.lastTimestamp | tail -40
+          kubectl -n hep describe pods || true
+          kubectl -n landing-probe logs job/landing-probe || true

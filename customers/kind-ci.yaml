@@ -1,0 +1,19 @@
+# The kind cluster CI lands on: a customer whose namespace enforces restricted Pod Security, denies all traffic by
+# default, has a quota and no default StorageClass. CI plays the customer and fixes what the runbook says.
+name: kind-ci
+displayName: kind CI customer
+target: kind
+distribution: kind
+airgapped: false
+sector: enterprise
+domain: rag.kind-ci.test
+identity:
+  protocol: oidc
+  issuer: https://idp.kind-ci.invalid/realms/main
+  groupsClaim: groups
+gpus: 0
+needsRwx: false
+profile: small
+slo:
+  availability: 99.5
+  p95LatencySeconds: 2.0
